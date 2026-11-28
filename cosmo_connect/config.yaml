@@ -1,0 +1,23 @@
+name: Cosmo Connect
+version: "0.1.0"
+slug: cosmo_connect
+description: Secure outbound link from Home Assistant to the Cosmo Home relay. Encryption ends at your own HTTPS proxy, so the relay only passes locked traffic.
+url: https://github.com/benchmarkcanada/cosmo-home-addons
+arch:
+  - amd64
+  - aarch64
+init: false
+startup: services
+boot: auto
+options:
+  server: connect.bmssi.ca
+  domain: home.bmssi.ca
+  token: ""
+  local_host: core-nginx-proxy
+  local_port: 443
+schema:
+  server: str
+  domain: str
+  token: password
+  local_host: str
+  local_port: port
