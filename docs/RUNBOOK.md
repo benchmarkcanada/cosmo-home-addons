@@ -57,12 +57,16 @@ In Home Assistant: Settings → Add-ons → Cosmo Connect → **Log**. A good st
 
 ## Reach the relay VM
 
-Find it (any Google Cloud project you can see), then SSH with gcloud:
+VM `cosmo-relay`, Google Cloud project `cosmo-home-516121` (Cosmo Home), zone `northamerica-northeast2-a`.
+Port 22 is only open to Google's IAP range, so always add `--tunnel-through-iap`. No SSH client needed: open
+Cloud Shell in the browser (https://shell.cloud.google.com/?project=cosmo-home-516121; first time, click Authorize),
+then:
 
 ```bash
-for p in $(gcloud projects list --format='value(projectId)'); do gcloud compute instances list --project "$p" --filter="networkInterfaces[0].accessConfigs[0].natIP=34.130.145.247" --format='value(name,zone)' 2>/dev/null | sed "s/^/$p /"; done
-gcloud compute ssh <vm-name> --project <project> --zone <zone>
+gcloud compute ssh cosmo-relay --zone northamerica-northeast2-a --tunnel-through-iap
 ```
+
+One command without staying logged in: add `--quiet --command 'sudo /opt/cosmo-relay/update.sh'`.
 
 ## Install from scratch
 
@@ -98,6 +102,10 @@ Home Assistant:
 | Relay certificate | `certbot.timer`, twice a day; restarts frps after renewal | certbot keeps old certs |
 | Cosmo Connect add-on (frpc) | bump `version` in `cosmo_connect/config.yaml` and merge; HA shows the update and the CRM's nightly HA auto-update installs it | HA backup (`update.install` with backup) |
 | Home Assistant itself | CRM nightly auto-update (maintenance item "Home Assistant updates waiting") | HA backup |
+
+Installed Dec 11 2026: the timer runs Mondays 09:30 UTC (2:30 a.m. Edmonton). The relay's Let's Encrypt account
+has no email on file, so re-running `setup.sh` needs `LE_EMAIL=` set to a notices address; the daily CRM check
+watches certificate expiry either way.
 
 The weekly job "Cosmo Connect add-on and relay server" on /maintenance (done by Claude):
 
