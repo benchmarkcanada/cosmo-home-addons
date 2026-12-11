@@ -96,11 +96,40 @@ haproxy -c -f /etc/haproxy/haproxy.cfg
 
 # HAProxy only listens on 443, so certbot renewals can use port 80 at any time.
 
+# Weekly update with backup and rollback (relay/update.sh), Mondays 09:30 UTC = 2:30 a.m. Edmonton.
+mkdir -p /opt/cosmo-relay
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [ -f "$HERE/update.sh" ]; then install -m755 "$HERE/update.sh" /opt/cosmo-relay/update.sh
+else curl -fsSL -o /opt/cosmo-relay/update.sh https://raw.githubusercontent.com/benchmarkcanada/cosmo-home-addons/main/relay/update.sh && chmod 755 /opt/cosmo-relay/update.sh; fi
+cat > /etc/systemd/system/cosmo-relay-update.service <<EOF
+[Unit]
+Description=Cosmo Home relay weekly update (backup, update frps, check, roll back)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+Environment=CONNECT_HOST=${CONNECT_HOST} HOME_HOST=${HOME_HOST}
+ExecStart=/opt/cosmo-relay/update.sh
+EOF
+cat > /etc/systemd/system/cosmo-relay-update.timer <<'EOF'
+[Unit]
+Description=Cosmo Home relay weekly update
+
+[Timer]
+OnCalendar=Mon *-*-* 09:30:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+EOF
+
 systemctl daemon-reload
 systemctl enable --now frps
 systemctl restart frps
 systemctl enable haproxy
 systemctl restart haproxy
 systemctl enable --now unattended-upgrades
+systemctl enable --now cosmo-relay-update.timer
 systemctl is-active frps haproxy
 echo "SETUP-DONE"

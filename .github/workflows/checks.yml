@@ -1,0 +1,22 @@
+name: checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Shell scripts parse and pass shellcheck (errors)
+        run: |
+          for f in relay/*.sh; do bash -n "$f"; done
+          shellcheck --severity=error relay/*.sh
+      - name: Add-on config is valid YAML with a version and a changelog entry for it
+        run: |
+          v=$(python3 -c "import yaml;print(yaml.safe_load(open('cosmo_connect/config.yaml'))['version'])")
+          echo "add-on version $v"
+          grep -q "^## ${v} " cosmo_connect/CHANGELOG.md || { echo "Add a '## ${v} ...' line to cosmo_connect/CHANGELOG.md"; exit 1; }
+      - name: No secrets committed
+        run: |
+          ! git grep -nIE '(auth\.token|token)\s*=\s*"[0-9a-f]{32,}"' -- . ':!docs' ':!.github'
