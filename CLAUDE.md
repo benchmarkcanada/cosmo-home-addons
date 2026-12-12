@@ -9,4 +9,6 @@ reachable through the relay", automatic daily check in benchmark-crm `src/lib/up
 - Any add-on change: bump `version` in `cosmo_connect/config.yaml` and add a line to `cosmo_connect/CHANGELOG.md`.
 - Keep `relay/setup.sh` and `relay/update.sh` safe to re-run; check them with `bash -n` before pushing.
 - Update the relay before the add-on. Updates back up first and roll back on failure (Justin's update rule).
+- Before adding any service, account or subscription, check the CRM's stack (https://crm.bmssi.ca/settings/spend#stack; Claude: CRM connector tool
+  `get_stack`) and use the approved pick; anything new needs Justin's OK and goes in the Key tracker.
 - Don't change Home Assistant itself from here; HA updates run from the CRM with HA backups first.
