@@ -24,3 +24,8 @@ Applies to every new service, account, API key, SDK for a paid service, trial, s
    or downgrade a paid service yourself: list it for Justin.
 AI order for every app: Cosmo on local Qwen, then Claude (Justin's desktop subscription), then the Claude API (two orgs,
 US$200/month cap each), then Gemini. The weekly Stack review flags keys and card charges that aren't on the Stack.
+
+## Claude permissions (Justin, Jan 1 2027)
+`.claude/settings.json` is the shared allow/deny list, identical in every benchmarkcanada repo. Change it in
+cosmo-dev `claude-permissions/project-settings.json` first, then copy it here. PCs run auto mode with our rules from
+`claude-permissions/user-settings.json`. Runbook: cosmo-dev `claude-permissions/README.md`.
